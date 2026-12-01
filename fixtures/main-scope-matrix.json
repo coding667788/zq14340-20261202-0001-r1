@@ -1,0 +1,213 @@
+{
+  "id": "main-scope-matrix",
+  "public_suffixes": ["com", "test", "net"],
+  "sites": [
+    {"site": "example", "registrable_domain": "example.com"},
+    {"site": "other", "registrable_domain": "other.test"},
+    {"site": "tracker", "registrable_domain": "tracker.test"}
+  ],
+  "policy": {
+    "redirect_strictness": "cross_site_and_method",
+    "unspecified_samesite": "browser"
+  },
+  "sets": [
+    {
+      "record_id": "seed-hostonly-sid",
+      "url": "https://app.example.com/app/login",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {
+          "name": "sid",
+          "value": "v-host",
+          "path": "/app",
+          "secure": true,
+          "http_only": true,
+          "same_site": "lax"
+        }
+      ]
+    },
+    {
+      "record_id": "seed-domain-sid",
+      "url": "https://app.example.com/",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {
+          "name": "sid",
+          "value": "v-domain",
+          "domain": "example.com",
+          "path": "/",
+          "secure": true,
+          "same_site": "strict"
+        }
+      ]
+    },
+    {
+      "record_id": "seed-prefs-broad",
+      "url": "https://app.example.com/app/prefs",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {"name": "prefs", "value": "v-broad", "path": "/app", "same_site": "lax"}
+      ]
+    },
+    {
+      "record_id": "seed-prefs-narrow",
+      "url": "https://app.example.com/app/settings/prefs",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {
+          "name": "prefs",
+          "value": "v-narrow",
+          "path": "/app/settings",
+          "same_site": "lax"
+        }
+      ]
+    },
+    {
+      "record_id": "seed-partitioned",
+      "url": "https://tracker.test/px",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {
+          "name": "trk",
+          "value": "v-part",
+          "path": "/",
+          "secure": true,
+          "same_site": "none",
+          "partitioned": true,
+          "partition": "example"
+        }
+      ]
+    },
+    {
+      "record_id": "seed-none-without-secure",
+      "url": "https://app.example.com/",
+      "method": "GET",
+      "at": 100,
+      "cookies": [
+        {"name": "plain", "value": "v-plain", "path": "/", "same_site": "none"}
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "record_id": "nav-app-0",
+      "chain_id": "nav-app",
+      "hop": 0,
+      "url": "https://app.example.com/app/settings/index",
+      "method": "GET",
+      "site": "example",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 200,
+      "cookies": [
+        {"name": "prefs", "delete": true, "path": "/app/settings"},
+        {"name": "sid", "delete": true, "path": "/"}
+      ],
+      "redirect": {"status": 302, "to": "http://app.example.com/app/settings/next"}
+    },
+    {
+      "record_id": "nav-app-1",
+      "chain_id": "nav-app",
+      "hop": 1,
+      "url": "http://app.example.com/app/settings/next",
+      "method": "GET",
+      "site": "example",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 210
+    },
+    {
+      "record_id": "nav-cross-0",
+      "chain_id": "nav-cross-return",
+      "hop": 0,
+      "url": "https://app.example.com/leave",
+      "method": "GET",
+      "site": "example",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 300,
+      "cookies": [
+        {
+          "name": "journey",
+          "value": "v-journey",
+          "domain": "example.com",
+          "path": "/",
+          "secure": true,
+          "same_site": "none"
+        }
+      ],
+      "redirect": {"status": 302, "to": "https://other.test/interstitial"}
+    },
+    {
+      "record_id": "nav-cross-1",
+      "chain_id": "nav-cross-return",
+      "hop": 1,
+      "url": "https://other.test/interstitial",
+      "method": "GET",
+      "site": "other",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 310,
+      "cookies": [
+        {
+          "name": "sib",
+          "value": "v-sib",
+          "domain": "app.example.com",
+          "path": "/",
+          "secure": true,
+          "same_site": "none"
+        }
+      ],
+      "redirect": {"status": 302, "to": "https://app.example.com/app/back"}
+    },
+    {
+      "record_id": "nav-cross-2",
+      "chain_id": "nav-cross-return",
+      "hop": 2,
+      "url": "https://app.example.com/app/back",
+      "method": "GET",
+      "site": "example",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 320
+    },
+    {
+      "record_id": "nav-sibling-host",
+      "chain_id": "nav-sibling",
+      "hop": 0,
+      "url": "https://shop.example.com/app/panel",
+      "method": "GET",
+      "site": "example",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 400
+    },
+    {
+      "record_id": "nav-partition-ok",
+      "chain_id": "nav-partition-ok",
+      "hop": 0,
+      "url": "https://tracker.test/px",
+      "method": "GET",
+      "site": "tracker",
+      "top_level_site": "example",
+      "top_level_navigation": true,
+      "at": 500
+    },
+    {
+      "record_id": "nav-partition-switch",
+      "chain_id": "nav-partition-switch",
+      "hop": 0,
+      "url": "https://tracker.test/px",
+      "method": "GET",
+      "site": "tracker",
+      "top_level_site": "other",
+      "top_level_navigation": true,
+      "at": 510
+    }
+  ]
+}
